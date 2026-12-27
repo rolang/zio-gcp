@@ -337,6 +337,7 @@ lazy val root =
       zioPubsubSerdeZioSchema.jvm,
       zioPubsubSerdeZioSchema.native,
       zioPubsubGoogle,
+      zioPubsubGrpc,
       zioPubsubTestkit.jvm,
       zioPubsubTestkit.native,
       tests.jvm,
@@ -474,7 +475,7 @@ lazy val tests = crossProject(JVMPlatform, NativePlatform)
     },
   )
   .jvmConfigure(
-    _.dependsOn(zioPubsubGoogle)
+    _.dependsOn(zioPubsubGoogle, zioPubsubGrpc)
   )
 
 lazy val zioPubsub = crossProject(JVMPlatform, NativePlatform)
@@ -522,6 +523,21 @@ lazy val zioPubsubGoogle     = (project in file("zio-pubsub-google"))
   .dependsOn(zioPubsub.jvm)
   .aggregate(zioPubsub.jvm)
   .settings(commonSettings)
+  .settings(
+    libraryDependencies ++= Seq(
+      "com.google.cloud" % "google-cloud-pubsub" % googleCloudPubsubVersion
+    )
+  )
+
+lazy val zioPubsubGrpc = (project in file("zio-pubsub-grpc"))
+  .settings(
+    moduleName          := "zio-pubsub-grpc",
+    Test / scalaVersion := scala3Next,
+  )
+  .dependsOn(zioPubsub.jvm)
+  .aggregate(zioPubsub.jvm)
+  .settings(commonSettings)
+  .settings(noPublishSettings)
   .settings(
     libraryDependencies ++= Seq(
       "com.google.cloud" % "google-cloud-pubsub" % googleCloudPubsubVersion
